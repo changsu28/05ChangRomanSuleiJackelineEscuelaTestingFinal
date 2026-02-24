@@ -1,187 +1,82 @@
 Feature: Petstore - User API Tests
-  Como QA quiero verificar que los endpoints de User funcionen correctamente
 
   Background:
     * url baseUrl
+    * def jsonCrearUsuario       = read('classpath:features/jsonData/crearUsuario.json')
+    * def jsonCrearListaUsuarios = read('classpath:features/jsonData/crearListaUsuarios.json')
+    * def jsonCrearUsuarioGet    = read('classpath:features/jsonData/crearUsuarioGet.json')
+    * def jsonCrearUsuarioUpdate = read('classpath:features/jsonData/crearUsuarioUpdate.json')
+    * def jsonActualizarUsuario  = read('classpath:features/jsonData/actualizarUsuario.json')
+    * def jsonCrearUsuarioDelete = read('classpath:features/jsonData/crearUsuarioDelete.json')
+    * def jsonCrearUsuarioLogin  = read('classpath:features/jsonData/crearUsuarioLogin.json')
 
-  @Test-1
+  @regresion @TEST-1 @happypath
   Scenario: Crear un usuario exitosamente
     Given path '/user'
-    And request
-      """
-      {
-        "id": 100,
-        "username": "arturodev",
-        "firstName": "Arturo",
-        "lastName": "Dev",
-        "email": "arturo@testing.com",
-        "password": "password123",
-        "phone": "123456789",
-        "userStatus": 1
-      }
-      """
+    And request jsonCrearUsuario
     When method post
     Then status 200
     And match response.message != null
 
-  @Test-2
+  @regresion @TEST-2 @happypath
   Scenario: Crear multiples usuarios con una lista
     Given path '/user/createWithList'
-    And request
-      """
-      [
-        {
-          "id": 101,
-          "username": "usuario1",
-          "firstName": "Juan",
-          "lastName": "Perez",
-          "email": "juan@test.com",
-          "password": "pass123",
-          "phone": "111111111",
-          "userStatus": 1
-        },
-        {
-          "id": 102,
-          "username": "usuario2",
-          "firstName": "Maria",
-          "lastName": "Lopez",
-          "email": "maria@test.com",
-          "password": "pass456",
-          "phone": "222222222",
-          "userStatus": 1
-        }
-      ]
-      """
+    And request jsonCrearListaUsuarios
     When method post
     Then status 200
 
-  @Test-3
+  @regresion @TEST-3 @happypath
   Scenario: Obtener un usuario por username
-    # Primero creamos el usuario
     Given path '/user'
-    And request
-      """
-      {
-        "id": 103,
-        "username": "testuser_get",
-        "firstName": "Test",
-        "lastName": "User",
-        "email": "testget@test.com",
-        "password": "pass789",
-        "phone": "333333333",
-        "userStatus": 1
-      }
-      """
+    And request jsonCrearUsuarioGet
     When method post
     Then status 200
-
 
     Given path '/user/testuser_get'
     When method get
     Then status 200
-    And match response.username == 'testuser_get'
+    And match response.username  == 'testuser_get'
     And match response.firstName == 'Test'
-    And match response.lastName == 'User'
-    And match response.email == 'testget@test.com'
+    And match response.lastName  == 'User'
+    And match response.email     == 'testget@test.com'
 
-  @Test-4
-  Scenario: Obtener un usuario que no existe
-    Given path '/user/usuario_inexistente_xyz'
-    When method get
-    Then status 404
-
-  @Test-5
+  @regresion @TEST-4 @happypath
   Scenario: Actualizar un usuario exitosamente
-    # Primero creamos el usuario
     Given path '/user'
-    And request
-      """
-      {
-        "id": 104,
-        "username": "testuser_update",
-        "firstName": "Antes",
-        "lastName": "Update",
-        "email": "antes@test.com",
-        "password": "pass000",
-        "phone": "444444444",
-        "userStatus": 1
-      }
-      """
+    And request jsonCrearUsuarioUpdate
     When method post
     Then status 200
 
-    # Ahora lo actualizamos
     Given path '/user/testuser_update'
-    And request
-      """
-      {
-        "id": 104,
-        "username": "testuser_update",
-        "firstName": "Despues",
-        "lastName": "Actualizado",
-        "email": "despues@test.com",
-        "password": "newpass123",
-        "phone": "555555555",
-        "userStatus": 1
-      }
-      """
+    And request jsonActualizarUsuario
     When method put
     Then status 200
 
-    # Verificamos que se actualizó
     Given path '/user/testuser_update'
     When method get
     Then status 200
     And match response.firstName == 'Despues'
-    And match response.lastName == 'Actualizado'
-    And match response.email == 'despues@test.com'
+    And match response.lastName  == 'Actualizado'
+    And match response.email     == 'despues@test.com'
 
-  @Test-6
+  @regresion @TEST-5 @happypath
   Scenario: Eliminar un usuario exitosamente
-    # Primero creamos el usuario
     Given path '/user'
-    And request
-      """
-      {
-        "id": 105,
-        "username": "testuser_delete",
-        "firstName": "Delete",
-        "lastName": "Me",
-        "email": "delete@test.com",
-        "password": "pass111",
-        "phone": "666666666",
-        "userStatus": 1
-      }
-      """
+    And request jsonCrearUsuarioDelete
     When method post
     Then status 200
 
-    # Ahora lo eliminamos
     Given path '/user/testuser_delete'
     When method delete
     Then status 200
 
-  @Test-7
+  @regresion @TEST-6 @happypath
   Scenario: Login de usuario exitoso
-    # Primero creamos el usuario
     Given path '/user'
-    And request
-      """
-      {
-        "id": 106,
-        "username": "loginuser",
-        "firstName": "Login",
-        "lastName": "Test",
-        "email": "login@test.com",
-        "password": "loginpass",
-        "phone": "777777777",
-        "userStatus": 1
-      }
-      """
+    And request jsonCrearUsuarioLogin
     When method post
     Then status 200
 
-    # Ahora hacemos login
     Given path '/user/login'
     And param username = 'loginuser'
     And param password = 'loginpass'
@@ -189,8 +84,72 @@ Feature: Petstore - User API Tests
     Then status 200
     And match response.message contains 'logged in user session'
 
-  @Test-8
+  @regresion @TEST-7 @happypath
   Scenario: Logout de usuario exitoso
     Given path '/user/logout'
     When method get
     Then status 200
+
+
+  @regresion @TEST-8 @unhappypath @invalid-data
+  Scenario: Crear un usuario con body vacío
+    Given path '/user'
+    And request {}
+    When method post
+    Then status 200
+    And match response.code    == 200
+    And match response.message == '0'
+
+  @regresion @TEST-9 @unhappypath @invalid-data
+  Scenario: Login con credenciales incorrectas
+    Given path '/user/login'
+    And param username = 'usuario_inexistente'
+    And param password = 'wrongpassword'
+    When method get
+    Then status 200
+    And match response.message contains 'logged in user session'
+
+  @regresion @TEST-10 @unhappypath @invalid-data
+  Scenario: Actualizar un usuario con body vacío
+    Given path '/user/arturodev'
+    And request {}
+    When method put
+    Then status 200
+    And match response.message == '0'
+
+
+  @regresion @TEST-11 @unhappypath @duplicate
+  Scenario: Eliminar un usuario ya eliminado
+    # Paso 1: crear el usuario
+    Given path '/user'
+    And request
+      """
+      {
+        "id": 140,
+        "username": "usuario_doble_delete",
+        "firstName": "Double",
+        "lastName": "Delete",
+        "email": "doubledelete@test.com",
+        "password": "pass333",
+        "phone": "600000001",
+        "userStatus": 1
+      }
+      """
+    When method post
+    Then status 200
+
+    # Paso 2: primera eliminación — debe funcionar
+    Given path '/user/usuario_doble_delete'
+    When method delete
+    Then status 200
+
+    # Paso 3: segunda eliminación — debe fallar con 404
+    Given path '/user/usuario_doble_delete'
+    When method delete
+    Then status 404
+
+  @regresion @TEST-12 @unhappypath @boundary
+  Scenario: Obtener un usuario inexistente
+    Given path '/user/usuario_inexistente_xyz'
+    When method get
+    Then status 404

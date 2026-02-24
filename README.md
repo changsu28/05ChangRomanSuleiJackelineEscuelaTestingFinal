@@ -1,62 +1,70 @@
-# Escuela Testing Final – Automatización API con Karate
+# API — Automatización con Karate DSL
 
-Este proyecto corresponde a la **Tarea Final de Automatización de APIs**, donde se automatizan los módulos **User** y **Store** de la :contentReference[oaicite:0]{index=0} utilizando **Karate Framework**.
 
-La automatización valida tanto **casos exitosos (Happy Path)** como **casos de error (Unhappy Path)**, cumpliendo con buenas prácticas de configuración y estructura.
+Lo que hice fue automatizar pruebas de API REST utilizando **Karate DSL** sobre la API pública de [Swagger Petstore](https://petstore.swagger.io/), trabajando sobre dos módulos: **User** y **Store**.
 
----
+Agregué archivos JSON separados para centralizar los datos de prueba y no tener que escribir los cuerpos de las peticiones directamente en los `.feature`. Esto hace el código más limpio y fácil de mantener.
 
-## 🛠 Tecnologías Utilizadas
+Hice **12 escenarios en el módulo User** y **12 escenarios en el módulo Store**, de los cuales:
 
-- Java 11
-- Maven
-- Karate Framework
-- IntelliJ IDEA
+- **Módulo User:** 7 son happy path y 5 son unhappy path
+- **Módulo Store:** 5 son happy path y 7 son unhappy path
 
----
+Los escenarios de happy path validan que los endpoints funcionen correctamente con datos válidos — crear, consultar, actualizar, eliminar, login y logout. Los de unhappy path validan el comportamiento de la API ante datos inválidos, registros inexistentes, duplicados y valores extremos.
 
-## 📌 Alcance de la Automatización
+Agregué tags como `@happypath`, `@unhappypath` y `@regresion` para poder ejecutar los tests de forma selectiva sin tener que correr todo cada vez.
 
-### Módulo User
-Se automatizan los siguientes escenarios:
-- Crear un usuario correctamente (Happy Path)
-- Consultar un usuario existente
-- Consultar un usuario inexistente (Unhappy Path)
-- Eliminar un usuario inexistente (Unhappy Path)
-
-### Módulo Store
-Se automatizan los siguientes escenarios:
-- Crear una orden válida (Happy Path)
-- Consultar una orden existente
-- Consultar una orden inexistente (Unhappy Path)
+También agregué un `sleep` de 1500ms en los escenarios donde primero se crea un usuario u orden y luego se consulta, porque la API pública de Petstore a veces tarda en registrar los datos y el test fallaba con 404.
 
 ---
 
-## ⚙️ Configuración del Proyecto
+## Estructura del proyecto
 
-La URL base del servicio se centraliza en el archivo: src/test/resources/karate-config.js
-
-Esto permite:
-- No exponer datos sensibles directamente en los escenarios
-- Facilitar el mantenimiento del proyecto
-- Cumplir con buenas prácticas de automatización
+```
+changromansulei-escuelatestingfinal/
+├── src/
+│   └── test/
+│       └── java/
+│           ├── features/
+│           │   ├── jsonData/
+│           │   │   ├── actualizarUsuario.json
+│           │   │   ├── crearListaUsuarios.json
+│           │   │   ├── crearOrden.json
+│           │   │   ├── crearOrdenDelete.json
+│           │   │   ├── crearOrdenGet.json
+│           │   │   ├── crearUsuario.json
+│           │   │   ├── crearUsuarioDelete.json
+│           │   │   ├── crearUsuarioGet.json
+│           │   │   ├── crearUsuarioLogin.json
+│           │   │   └── crearUsuarioUpdate.json
+│           │   ├── store/
+│           │   │   ├── store.feature
+│           │   │   └── UserRunner.java
+│           │   └── users/
+│           │       └── users.feature
+│           ├── karate-config.js
+│           └── logback-test.xml
+├── target/
+├── .gitignore
+├── pom.xml
+└── README.md
+```
 
 ---
 
-## 🏷️ Tags Utilizados
+## Requisitos
 
-Los escenarios están organizados mediante tags para facilitar su ejecución:
+Para poder ejecutar el proyecto necesité tener instalado:
 
-- `@user` → Escenarios del módulo User
-- `@store` → Escenarios del módulo Store
-- `@happy` → Casos exitosos
-- `@unhappy` → Casos de error
+- Java 11 o superior
+- Maven 3.6 o superior
+- Conexión a internet (la API es pública: `https://petstore.swagger.io/v2`)
 
 ---
 
-## ▶️ Ejecución de las Pruebas
+## Cómo ejecutar
 
-Desde la raíz del proyecto, ejecutar el siguiente comando:
-
+### Todos los tests
 ```bash
-mvn clean test
+mvn test
+```

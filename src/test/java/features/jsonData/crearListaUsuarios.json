@@ -1,0 +1,22 @@
+[
+  {
+    "id": 101,
+    "username": "usuario1",
+    "firstName": "Juan",
+    "lastName": "Perez",
+    "email": "juan@test.com",
+    "password": "pass123",
+    "phone": "111111111",
+    "userStatus": 1
+  },
+  {
+    "id": 102,
+    "username": "usuario2",
+    "firstName": "Maria",
+    "lastName": "Lopez",
+    "email": "maria@test.com",
+    "password": "pass456",
+    "phone": "222222222",
+    "userStatus": 1
+  }
+]
